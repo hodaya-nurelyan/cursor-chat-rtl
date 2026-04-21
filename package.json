@@ -1,0 +1,77 @@
+{
+  "name": "my-rtl-extension",
+  "displayName": "My RTL Extension",
+  "description": "Adds RTL (Right-to-Left) support to the Cursor chat/agent panel for Hebrew and Arabic.",
+  "version": "0.1.5",
+  "publisher": "hodayayd",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hodaya-nurelyan/cursor-chat-rtl.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hodaya-nurelyan/cursor-chat-rtl/issues"
+  },
+  "homepage": "https://github.com/hodaya-nurelyan/cursor-chat-rtl#readme",
+  "engines": {
+    "vscode": "^1.94.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "cursor",
+    "chat",
+    "rtl",
+    "hebrew",
+    "arabic",
+    "right-to-left",
+    "bidi"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "my-rtl.activate",
+        "title": "My RTL: Activate"
+      },
+      {
+        "command": "my-rtl.deactivate",
+        "title": "My RTL: Deactivate"
+      },
+      {
+        "command": "my-rtl.status",
+        "title": "My RTL: Status"
+      },
+      {
+        "command": "my-rtl.toggle",
+        "title": "My RTL: Toggle"
+      },
+      {
+        "command": "my-rtl.diagnose",
+        "title": "My RTL: Diagnose"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.mjs --production",
+    "watch": "node esbuild.mjs --watch",
+    "compile": "node esbuild.mjs",
+    "typecheck": "tsc --noEmit",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.94.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.7.0"
+  }
+}
