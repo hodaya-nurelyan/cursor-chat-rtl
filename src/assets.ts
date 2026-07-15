@@ -5,7 +5,13 @@
 export const BTN_ID = "my-rtl-toggle-btn";
 export const BODY_CLASS = "my-rtl-active";
 
-/* CSS: gated by body.my-rtl-active so the ⇄ button can toggle at runtime. */
+/* CSS: gated by body.my-rtl-active so the ⇄ button can toggle at runtime.
+ *
+ * Cursor 2.x used `.composer-rendered-message .markdown-root`.
+ * Cursor 3.x / newer Agent UI still has `.markdown-root`, but also renders AI
+ * replies through streamdown / ui-markdown without relying on the old parent
+ * chain. Target `.markdown-root` broadly and force descendants (Cursor's
+ * stylex utilities otherwise win on `text-align` / `direction`). */
 export const RTL_CSS = `
 /* === MY-RTL === */
 
@@ -34,65 +40,86 @@ export const RTL_CSS = `
     background: var(--vscode-button-background, rgba(128, 128, 128, 0.3));
 }
 
-/* ---------- RTL rules (only when body.${BODY_CLASS}) ---------- */
+/* ---------- AI reply markdown (Cursor 3.x + legacy) ---------- */
 
+body.${BODY_CLASS} .markdown-root,
+body.${BODY_CLASS} .composer-message-markdown,
+body.${BODY_CLASS} .ui-markdown,
 body.${BODY_CLASS} .composer-rendered-message .markdown-root,
-body.${BODY_CLASS} .composer-human-message-container .composer-human-message,
-body.${BODY_CLASS} .composer-human-message .aislash-editor-input-readonly {
-    direction: rtl !important;
-    unicode-bidi: plaintext !important;
-}
-
-body.${BODY_CLASS} .composer-rendered-message .markdown-root :is(p, ul, ol, li, h1, h2, h3, h4, h5, h6, blockquote),
-body.${BODY_CLASS} .composer-human-message-container .aislash-editor-input-readonly {
-    text-align: right !important;
-    unicode-bidi: embed !important;
-}
-
-body.${BODY_CLASS} .composer-rendered-message .markdown-root a {
-    unicode-bidi: plaintext !important;
-}
-
-/* Legacy chat */
 body.${BODY_CLASS} .chat-markdown-part.rendered-markdown {
     direction: rtl !important;
     unicode-bidi: plaintext !important;
-}
-
-body.${BODY_CLASS} .chat-markdown-part.rendered-markdown :is(p, ul, ol, li, h1, h2, h3, h4, h5, h6, blockquote) {
     text-align: right !important;
-    unicode-bidi: embed !important;
 }
 
-body.${BODY_CLASS} .chat-markdown-part.rendered-markdown a {
+/* Force children: Cursor stylex sets text-align/direction on div/span nodes
+ * that are NOT classic markdown p/li, so tag-only selectors miss them. */
+body.${BODY_CLASS} .markdown-root *:not(pre):not(code):not(.monaco-editor):not(.ui-code-block):not(.markdown-code-outer-container):not(.cursor-code-block-content):not([data-streamdown="code-block"]):not([data-streamdown="code-block-body"]):not([data-streamdown="code-block-header"]),
+body.${BODY_CLASS} .composer-message-markdown *:not(pre):not(code):not(.monaco-editor):not(.ui-code-block):not(.markdown-code-outer-container):not([data-streamdown="code-block"]):not([data-streamdown="code-block-body"]),
+body.${BODY_CLASS} .ui-markdown *:not(pre):not(code):not(.monaco-editor):not(.ui-code-block),
+body.${BODY_CLASS} .chat-markdown-part.rendered-markdown *:not(pre):not(code) {
+    direction: rtl !important;
+    text-align: right !important;
+    unicode-bidi: isolate !important;
+}
+
+body.${BODY_CLASS} .markdown-root :is(ul, ol),
+body.${BODY_CLASS} .composer-message-markdown :is(ul, ol),
+body.${BODY_CLASS} .ui-markdown :is(ul, ol),
+body.${BODY_CLASS} .chat-markdown-part.rendered-markdown :is(ul, ol) {
+    padding-right: 1.25em !important;
+    padding-left: 0 !important;
+}
+
+body.${BODY_CLASS} .markdown-root a,
+body.${BODY_CLASS} .composer-message-markdown a,
+body.${BODY_CLASS} .ui-markdown a {
     unicode-bidi: plaintext !important;
 }
 
+/* ---------- User bubbles + input ---------- */
+
+body.${BODY_CLASS} .composer-human-message-container .composer-human-message,
+body.${BODY_CLASS} .composer-human-message .aislash-editor-input-readonly,
+body.${BODY_CLASS} .aislash-editor-input,
+body.${BODY_CLASS} .aislash-editor-input-readonly,
+body.${BODY_CLASS} .ui-prompt-input,
+body.${BODY_CLASS} .ui-prompt-input .ProseMirror,
+body.${BODY_CLASS} .ui-prompt-input-tiptap-readonly,
+body.${BODY_CLASS} .ui-prompt-input-tiptap-readonly__content,
 body.${BODY_CLASS} .interactive-input-editor .view-lines {
     direction: rtl !important;
     text-align: right !important;
+    unicode-bidi: plaintext !important;
 }
 
-/* --- MUST STAY LTR even when RTL is on: code, terminals, tool output --- */
-body.${BODY_CLASS} .composer-rendered-message pre,
-body.${BODY_CLASS} .composer-rendered-message code,
-body.${BODY_CLASS} .composer-rendered-message .monaco-editor,
+/* --- MUST STAY LTR: code, terminals, tool output, streamdown blocks --- */
+body.${BODY_CLASS} .markdown-root :is(pre, code),
+body.${BODY_CLASS} .composer-message-markdown :is(pre, code),
+body.${BODY_CLASS} .ui-markdown :is(pre, code),
+body.${BODY_CLASS} .composer-rendered-message :is(pre, code, .monaco-editor),
 body.${BODY_CLASS} .composer-code-block-container,
 body.${BODY_CLASS} .composer-diff-block,
 body.${BODY_CLASS} .composer-message-codeblock,
 body.${BODY_CLASS} .composer-tool-former-message,
 body.${BODY_CLASS} .composer-terminal-output,
 body.${BODY_CLASS} .composer-tool-call-container,
-body.${BODY_CLASS} .chat-markdown-part.rendered-markdown pre,
-body.${BODY_CLASS} .chat-markdown-part.rendered-markdown code,
+body.${BODY_CLASS} .chat-markdown-part.rendered-markdown :is(pre, code),
 body.${BODY_CLASS} .interactive-result-code-block,
-body.${BODY_CLASS} .interactive-result-editor {
+body.${BODY_CLASS} .interactive-result-editor,
+body.${BODY_CLASS} .ui-code-block,
+body.${BODY_CLASS} .markdown-code-outer-container,
+body.${BODY_CLASS} .cursor-code-block-content,
+body.${BODY_CLASS} [data-streamdown="code-block"],
+body.${BODY_CLASS} [data-streamdown="code-block-body"],
+body.${BODY_CLASS} [data-streamdown="code-block-header"],
+body.${BODY_CLASS} .monaco-editor {
     direction: ltr !important;
     unicode-bidi: isolate !important;
     text-align: left !important;
 }
 
-/* --- UI chrome stays LTR --- */
+/* --- UI chrome / pickers stay LTR --- */
 body.${BODY_CLASS} .chat-thinking-box,
 body.${BODY_CLASS} .chat-used-context,
 body.${BODY_CLASS} .chat-attached-context,
@@ -105,17 +132,33 @@ body.${BODY_CLASS} .interactive-item-container .header,
 body.${BODY_CLASS} .checkpoint-container,
 body.${BODY_CLASS} .checkpoint-restore-container,
 body.${BODY_CLASS} .request-hover,
-body.${BODY_CLASS} .ui-step-group-header {
+body.${BODY_CLASS} .ui-step-group-header,
+body.${BODY_CLASS} .ui-model-picker__trigger,
+body.${BODY_CLASS} .ui-model-picker__trigger *,
+body.${BODY_CLASS} .ui-model-picker__item-content,
+body.${BODY_CLASS} .ui-model-picker__item-content *,
+body.${BODY_CLASS} .ui-dropdown-menu,
+body.${BODY_CLASS} .ui-dropdown-menu *,
+body.${BODY_CLASS} .monaco-menu,
+body.${BODY_CLASS} .monaco-menu *,
+body.${BODY_CLASS} .ui-model-picker__trigger-text .markdown-root,
+body.${BODY_CLASS} .ui-model-picker__trigger-text .markdown-root * {
     direction: ltr !important;
+    text-align: left !important;
+    unicode-bidi: normal !important;
 }
 
 /* --- Tables: RTL layout, right-aligned cells --- */
-body.${BODY_CLASS} .composer-rendered-message .markdown-root table,
+body.${BODY_CLASS} .markdown-root table,
+body.${BODY_CLASS} .composer-message-markdown table,
+body.${BODY_CLASS} .ui-markdown table,
 body.${BODY_CLASS} .chat-markdown-part.rendered-markdown table {
     direction: rtl !important;
 }
 
-body.${BODY_CLASS} .composer-rendered-message .markdown-root table :is(th, td),
+body.${BODY_CLASS} .markdown-root table :is(th, td),
+body.${BODY_CLASS} .composer-message-markdown table :is(th, td),
+body.${BODY_CLASS} .ui-markdown table :is(th, td),
 body.${BODY_CLASS} .chat-markdown-part.rendered-markdown table :is(th, td) {
     text-align: right !important;
 }

@@ -2,7 +2,7 @@
   "name": "my-rtl-extension",
   "displayName": "My RTL Extension",
   "description": "Adds RTL (Right-to-Left) support to the Cursor chat/agent panel for Hebrew and Arabic.",
-  "version": "0.1.5",
+  "version": "0.1.7",
   "publisher": "hodayayd",
   "license": "MIT",
   "repository": {

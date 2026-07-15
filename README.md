@@ -2,7 +2,11 @@
 
 Adds Right-to-Left support to the Cursor chat / agent panel — for Hebrew, Arabic, and Persian users. Toggle RTL on/off from a `⇄` button in the chat toolbar, no restart required.
 
-Inspired by [`yechielby/cursor-chat-rtl`](https://github.com/yechielby/cursor-chat-rtl-extension). Clean-room implementation.
+## Credits
+
+Substantial portions of the CSS selectors, toggle-button architecture, and DOM injection logic are adapted from [`yechielby/cursor-chat-rtl-extension`](https://github.com/yechielby/cursor-chat-rtl-extension), used under the MIT License. See [`LICENSE.txt`](./LICENSE.txt).
+
+This rewrite adds: cache-busting (`?v=<timestamp>`) for the injected assets, additional commands (`Toggle`, `Diagnose`), an upgrade-aware injection region in `workbench.html`, `chmod` after writes to avoid Windows read-only issues, and selectors for newer Cursor Agent / streamdown markdown (`markdown-root`, `composer-message-markdown`, `ui-prompt-input`).
 
 ## How it works
 
@@ -25,6 +29,7 @@ Both assets are loaded with a cache-busting `?v=<timestamp>` query string so upd
 
 - Click the `⇄` button in the chat toolbar (next to "New Chat") to toggle RTL instantly.
 - The state is per-window and persists across reloads.
+- After a Cursor app update, run `My RTL: Activate` again (update overwrites `workbench.html`).
 
 ## Commands
 
@@ -57,6 +62,7 @@ Press `F5` in VS Code / Cursor to launch an Extension Development Host with the 
 ## Roadmap
 
 - [x] Toggle button `⇄` in chat toolbar
+- [x] CSS for Cursor 3.x / streamdown markdown
 - [ ] Auto-reactivate after Cursor version change
 - [ ] Status bar indicator
 - [ ] `product.json` checksum patch to suppress the `[Unsupported]` banner
